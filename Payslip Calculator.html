@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philippine Payroll & Payslip Manager</title>
+<style>
+  :root {
+    --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --border:#e2e8f0;
+    --brand:#1d4ed8; --accent:#eff6ff; --bg:#f8fafc; --card:#fff; --danger:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+  .app{display:grid;grid-template-columns:470px 1fr;gap:24px;padding:24px;max-width:1480px;margin:auto;align-items:start}
+  .panel,.slip{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px}
+  .panel h2{margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .full{grid-column:1/-1}
+  label{display:block;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase}
+  input,select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;color:var(--ink);background:#fff}
+  input:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--brand)}
+  input[readonly]{background:#f8fafc;color:var(--muted)}
+  button{cursor:pointer;border:1px solid var(--line);background:#fff;padding:9px 14px;font:inherit;font-size:12px;font-weight:600;border-radius:6px;color:var(--ink)}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  button.danger{color:var(--danger);border-color:#fecaca}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .hint{font-size:11px;color:var(--muted);margin:10px 0 0}
+  .subhead{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
+  .logo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #logo_preview{width:70px;height:70px;object-fit:contain;border:1px dashed var(--line);border-radius:8px;background:#fff}
+  .logo-controls{flex:1;min-width:200px}
+  .logo-controls input[type=file]{padding:6px;font-size:12px}
+  .size-note{font-size:12px;color:var(--ink);margin:6px 0 0;font-weight:600}
+  .slip{padding:36px;box-shadow:0 4px 6px -1px rgba(0,0,0,.05)}
+  .slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:3px solid var(--brand);padding-bottom:16px}
+  .company{display:flex;align-items:center;gap:12px;min-width:0}
+  #slip_logo{width:64px;height:64px;object-fit:contain;display:none}
+  .co-name{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+  .co-sub{font-size:12px;color:var(--muted);white-space:pre-line;margin-top:2px}
+  .doc-title{text-align:right;flex-shrink:0}
+  .doc-title h3{margin:0;font-size:24px;color:var(--brand);letter-spacing:.04em}
+  .doc-title span{font-size:12px;color:var(--muted);font-weight:600}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px;margin:20px 0;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px}
+  .meta dt{font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+  .meta dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--accent);color:var(--brand);text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid var(--border)}
+  .right{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .total td{font-weight:700;background:#f8fafc;border-top:2px solid var(--line)}
+  .net{margin-top:20px;background:var(--brand);color:#fff;padding:16px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .net strong{font-size:26px;white-space:nowrap}
+  .net-sub{font-size:11px;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
+  #net_words{font-size:11px;margin-top:4px}
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:55px;font-size:12px;color:var(--muted)}
+  .sign div{border-top:1px solid var(--line);padding-top:8px;text-align:center}
+  .foot{margin-top:24px;text-align:center;color:var(--muted);font-size:11px;border-top:1px dashed var(--line);padding-top:12px}
+  .history{max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:6px}
+  .history-row{padding:9px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;cursor:pointer;font-size:12px}
+  .history-row:hover{background:var(--accent)}
+  @media(max-width:1100px){.app{grid-template-columns:1fr}}
+  @media(max-width:620px){.app{padding:12px}.slip{padding:18px}.meta{grid-template-columns:1fr 1fr}.sign{gap:24px}th,td{padding:8px 6px;font-size:11px}.slip-head{flex-direction:column}.doc-title{text-align:left}}
+  @page{size:A4 portrait;margin:14mm}
+  @media print{body{background:#fff}header,.controls,.hint{display:none!important}.app{display:block;padding:0;max-width:none}.slip{border:none;box-shadow:none;padding:0}th,.net{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr,.net,.sign{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Philippine Payroll &amp; Payslip Manager</h1><p>Employee profiles · individual deductions · leave balances · payroll history</p></div>
+  <button class="primary" onclick="doPrint()">Print / Save PDF</button>
+</header>
+
+<div class="app">
+  <div class="controls">
+    <section class="panel">
+      <h2>Company Details</h2>
+      <div class="grid2">
+        <div class="full"><label for="cfg_company">Company name</label><input id="cfg_company" value="Sample Enterprises Inc."></div>
+        <div class="full"><label for="cfg_address">Address / contact</label><input id="cfg_address" value="Ayala Avenue, Makati City, Metro Manila"></div>
+        <div class="full">
+          <label>Company logo</label>
+          <div class="logo-row">
+            <img id="logo_preview" alt="Logo preview">
+            <div class="logo-controls">
+              <input type="file" id="logo_file" accept="image/*">
+              <p class="size-note">Recommended size: 512 × 512 px (minimum 256 × 256 px), square</p>
+              <p class="hint">PNG with transparent background is best. Keep the file under about 200 KB.</p>
+              <div class="buttons" style="margin-top:8px">
+                <button class="danger" id="logo_delete" onclick="deleteLogo()">Delete logo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Employee Record</h2>
+      <div class="grid2">
+        <div class="full"><label for="emp_select">Saved profile</label><select id="emp_select" onchange="switchEmployee()"></select></div>
+        <div class="full"><label for="emp_name">Full name</label><input id="emp_name"></div>
+        <div><label for="emp_role">Position</label><input id="emp_role"></div>
+        <div><label for="emp_dept">Department</label><input id="emp_dept"></div>
+        <div><label for="emp_tin">TIN</label><input id="emp_tin"></div>
+        <div><label for="emp_sss">SSS number</label><input id="emp_sss"></div>
+        <div><label for="emp_ph">PhilHealth number</label><input id="emp_ph"></div>
+        <div><label for="emp_pagibig">Pag-IBIG number</label><input id="emp_pagibig"></div>
+        <div class="full"><label for="rate_daily">Daily basic rate (₱)</label><input type="number" id="rate_daily" step="0.01"></div>
+      </div>
+
+      <div class="subhead">Employee-specific deductions (₱ per pay run)</div>
+      <div class="grid3">
+        <div><label for="profile_tax">Tax</label><input type="number" id="profile_tax" step="0.01"></div>
+        <div><label for="profile_sss">SSS</label><input type="number" id="profile_sss" step="0.01"></div>
+        <div><label for="profile_philhealth">PhilHealth</label><input type="number" id="profile_philhealth" step="0.01"></div>
+        <div><label for="profile_pagibig">Pag-IBIG</label><input type="number" id="profile_pagibig" step="0.01"></div>
+        <div><label for="profile_cashadv">Cash advance</label><input type="number" id="profile_cashadv" step="0.01"></div>
+        <div><label for="profile_shortage">Shortage</label><input type="number" id="profile_shortage" step="0.01"></div>
+        <div><label for="profile_tardiness">Tardiness</label><input type="number" id="profile_tardiness" step="0.01"></div>
+      </div>
+
+      <div class="subhead">Leave balance</div>
+      <div class="grid2">
+        <div><label for="leave_available">Available leaves (days)</label><input type="number" id="leave_available" min="0" step="0.5"></div>
+        <div><label for="leave_used">Leaves used this pay period (days)</label><input type="number" id="leave_used" min="0" step="0.5" value="0"></div>
+      </div>
+      <p class="hint">Enter leaves used for this period. The balance is reduced when you commit the pay run.</p>
+      <div class="buttons">
+        <button class="primary" onclick="saveEmployeeRecord()">Save / update profile</button>
+        <button onclick="createNewProfile()">＋ Add new profile</button>
+        <button class="danger" onclick="deleteProfile()">Delete</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pay Period</h2>
+      <div class="grid2">
+        <div><label for="run_date">Pay date</label><input type="date" id="run_date"></div>
+        <div><label for="run_period">Period label</label><input id="run_period" value="Pay period"></div>
+        <div class="full"><label for="run_method">Payment method</label><input id="run_method" value=""></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Earnings</h2>
+      <div class="grid3">
+        <div><label for="in_days">Days worked</label><input type="number" id="in_days" step="0.5" value="0"></div>
+        <div><label for="in_ot">OT hours (×1.25)</label><input type="number" id="in_ot" step="0.5" value="0"></div>
+        <div><label for="in_nsd">Night hours (+10%)</label><input type="number" id="in_nsd" step="0.5" value="0"></div>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <div><label for="in_holiday">Holiday pay ₱</label><input type="number" id="in_holiday" step="0.01" value="0"></div>
+        <div><label for="in_leaves">Paid leave pay ₱</label><input type="number" id="in_leaves" step="0.01" value="0"></div>
+        <div><label for="in_allowance">Allowances ₱</label><input type="number" id="in_allowance" step="0.01" value="0"></div>
+      </div>
+      <p class="hint">Overtime and night differential are simplified ordinary-day calculations. Verify applicable payroll rules and rates for your situation.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Payroll History</h2>
+      <div class="history" id="history_container"></div>
+      <div class="buttons">
+        <button class="primary" onclick="commitRunToHistory()">Commit run to history</button>
+        <button class="danger" onclick="clearHistory()">Clear history</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="slip">
+    <div class="slip-head">
+      <div class="company">
+        <img id="slip_logo" alt="Company logo">
+        <div><div class="co-name" id="view_co"></div><div class="co-sub" id="view_address"></div></div>
+      </div>
+      <div class="doc-title"><h3>PAYSLIP</h3><span id="view_period"></span><br><span>Philippine Peso (PHP)</span></div>
+    </div>
+
+    <dl class="meta">
+      <div><dt>Employee</dt><dd id="view_name">—</dd></div>
+      <div><dt>Position</dt><dd id="view_role">—</dd></div>
+      <div><dt>Department</dt><dd id="view_dept">—</dd></div>
+      <div><dt>Pay date</dt><dd id="view_date">—</dd></div>
+      <div><dt>TIN</dt><dd id="view_tin">—</dd></div>
+      <div><dt>SSS</dt><dd id="view_sss">—</dd></div>
+      <div><dt>PhilHealth</dt><dd id="view_ph">—</dd></div>
+      <div><dt>Pag-IBIG</dt><dd id="view_pagibig">—</dd></div>
+      <div><dt>Daily rate</dt><dd id="view_rate">—</dd></div>
+      <div><dt>Hourly rate</dt><dd id="view_hourly">—</dd></div>
+      <div><dt>Days worked</dt><dd id="view_days">—</dd></div>
+      <div><dt>Payment method</dt><dd id="view_method">—</dd></div>
+      <div><dt>Leaves available before period</dt><dd id="view_leave_before">—</dd></div>
+      <div><dt>Leaves used this period</dt><dd id="view_leave_used">—</dd></div>
+      <div><dt>Leaves available after period</dt><dd id="view_leave_after">—</dd></div>
+    </dl>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Earnings</th><th class="right">Amount</th><th>Deductions</th><th class="right">Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Basic salary (<span id="row_days">0</span> days)</td><td class="right" id="row_basic">₱0.00</td><td>Tax</td><td class="right" id="row_tax">₱0.00</td></tr>
+          <tr><td>Overtime (<span id="row_ot_hrs">0</span> hrs)</td><td class="right" id="row_ot">₱0.00</td><td>SSS</td><td class="right" id="row_sss">₱0.00</td></tr>
+          <tr><td>Night differential (<span id="row_nsd_hrs">0</span> hrs)</td><td class="right" id="row_nsd">₱0.00</td><td>PhilHealth</td><td class="right" id="row_ph">₱0.00</td></tr>
+          <tr><td>Holiday pay</td><td class="right" id="row_holiday">₱0.00</td><td>Pag-IBIG</td><td class="right" id="row_pagibig">₱0.00</td></tr>
+          <tr><td>Paid leave pay</td><td class="right" id="row_leaves">₱0.00</td><td>Cash advance</td><td class="right" id="row_cashadv">₱0.00</td></tr>
+          <tr><td>Allowances</td><td class="right" id="row_allowance">₱0.00</td><td>Shortage</td><td class="right" id="row_shortage">₱0.00</td></tr>
+          <tr><td></td><td></td><td>Tardiness</td><td class="right" id="row_tardiness">₱0.00</td></tr>
+        </tbody>
+        <tfoot><tr class="total"><td>GROSS EARNINGS</td><td class="right" id="tot_gross">₱0.00</td><td>TOTAL DEDUCTIONS</td><td class="right" id="tot_deductions">₱0.00</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="net">
+      <div><div class="net-sub">Net take-home pay</div><div id="net_words"></div></div>
+      <strong id="tot_net">₱0.00</strong>
+    </div>
+    <div class="sign"><div>Prepared by / authorized signature</div><div>Employee acknowledgement of receipt</div></div>
+    <div class="foot" id="view_foot"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => { const n = Number.parseFloat($(id).value); return Number.isFinite(n) ? n : 0; };
+const safe = n => Math.max(0, Number(n) || 0);
+const text = id => $(id).value.trim();
+const makeId = () => 'emp_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+
+const K_EMP='ph_payroll_profiles_v4';
+const K_HIST='ph_payroll_history_v4';
+const K_ACTIVE='ph_payroll_active_v4';
+const K_CFG='ph_payroll_config_v4';
+const DEDUCTIONS=['tax','sss','philhealth','pagibig','cashadv','shortage','tardiness'];
+
+const peso = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2});
+let employees=[], history=[], activeId=null, logoData='';
+
+function readJSON(key){ try{const s=localStorage.getItem(key);return s?JSON.parse(s):null}catch{return null} }
+
+function normaliseEmployee(e){
+  const d=e.deductions||{}, deductions={};
+  DEDUCTIONS.forEach(k=>deductions[k]=safe(d[k]));
+  return {
+    id:e.id||makeId(), name:e.name||'', role:e.role||'', dept:e.dept||'',
+    tin:e.tin||'', sss:e.sss||'', ph:e.ph||'', pagibig:e.pagibig||'',
+    dailyRate:Number(e.dailyRate)||475,
+    leaveAvailable:safe(e.leaveAvailable),
+    deductions
+  };
+}
+
+function persist(){
+  try{
+    localStorage.setItem(K_EMP,JSON.stringify(employees));
+    localStorage.setItem(K_HIST,JSON.stringify(history));
+    if(activeId)localStorage.setItem(K_ACTIVE,activeId);
+    localStorage.setItem(K_CFG,JSON.stringify({company:$('cfg_company').value,address:$('cfg_address').value,logo:logoData}));
+    return true;
+  }catch(e){
+    alert('Could not save. Browser storage may be unavailable or full; changes may not survive refresh.');
+    return false;
+  }
+}
+
+function restore(){
+  const e=readJSON(K_EMP), h=readJSON(K_HIST), cfg=readJSON(K_CFG);
+  if(Array.isArray(e))employees=e.map(normaliseEmployee);
+  if(Array.isArray(h))history=h;
+  if(cfg){
+    if(cfg.company)$('cfg_company').value=cfg.company;
+    if(cfg.address)$('cfg_address').value=cfg.address;
+    logoData=cfg.logo||'';
+  }
+  showLogo();
+}
+
+function seed(){
+  employees=[
+    normaliseEmployee({id:'emp_demo_1',name:'Juan Dela Cruz',role:'Warehouse Supervisor',dept:'Logistics',dailyRate:475,leaveAvailable:0,deductions:{sss:450,philhealth:225,pagibig:100}}),
+    normaliseEmployee({id:'emp_demo_2',name:'Maria Santos',role:'Inventory Clerk',dept:'Logistics',dailyRate:475,leaveAvailable:0,deductions:{sss:400,philhealth:200,pagibig:100}})
+  ];
+  activeId=employees[0].id;
+  persist();
+}
+
+function showLogo(){
+  const preview=$('logo_preview'), slip=$('slip_logo'), del=$('logo_delete');
+  preview.src=logoData||'';
+  slip.src=logoData||'';
+  preview.style.visibility=logoData?'visible':'hidden';
+  slip.style.display=logoData?'block':'none';
+  del.disabled=!logoData;
+}
+
+function deleteLogo(){
+  if(!logoData)return;
+  if(!confirm('Delete the company logo?'))return;
+  logoData='';
+  $('logo_file').value='';
+  showLogo();
+  persist();
+}
+
+function renderDropdown(){
+  const sel=$('emp_select'); sel.innerHTML='';
+  employees.forEach(e=>{
+    const o=document.createElement('option');o.value=e.id;o.textContent=e.name+(e.role?' — '+e.role:'');sel.appendChild(o);
+  });
+  sel.value=activeId;
+}
+
+function loadToForm(){
+  const e=employees.find(x=>x.id===activeId);if(!e)return;
+  $('emp_name').value=e.name;$('emp_role').value=e.role;$('emp_dept').value=e.dept;
+  $('emp_tin').value=e.tin;$('emp_sss').value=e.sss;$('emp_ph').value=e.ph;$('emp_pagibig').value=e.pagibig;
+  $('rate_daily').value=e.dailyRate.toFixed(2);
+  $('leave_available').value=e.leaveAvailable;
+  DEDUCTIONS.forEach(k=>$('profile_'+k).value=(e.deductions[k]||0).toFixed(2));
+  $('leave_used').value=0;
+  calculate();
+}
+
+function readProfileForm(e){
+  e.name=text('emp_name');e.role=text('emp_role');e.dept=text('emp_dept');
+  e.tin=text('emp_tin');e.sss=text('emp_sss');e.ph=text('emp_ph');e.pagibig=text('emp_pagibig');
+  e.dailyRate=safe(val('rate_daily'));
+  e.leaveAvailable=safe(val('leave_available'));
+  DEDUCTIONS.forEach(k=>e.deductions[k]=safe(val('profile_'+k)));
+}
+
+function switchEmployee(){
+  activeId=$('emp_select').value;
+  try{localStorage.setItem(K_ACTIVE,activeId)}catch{}
+  loadToForm();
+}
+
+function saveEmployeeRecord(){
+  const e=employees.find(x=>x.id===activeId);if(!e)return;
+  if(!text('emp_name'))return alert('Enter the employee name first.');
+  readProfileForm(e);persist();renderDropdown();calculate();
+}
+
+function createNewProfile(){
+  const name=prompt('Full name of the new employee:');
+  if(!name||!name.trim())return;
+  const e=normaliseEmployee({id:makeId(),name:name.trim(),dailyRate:475,leaveAvailable:0,deductions:{}});
+  employees.push(e);activeId=e.id;persist();renderDropdown();loadToForm();$('emp_role').focus();
+}
+
+function deleteProfile(){
+  const e=employees.find(x=>x.id===activeId);if(!e)return;
+  if(employees.length<=1)return alert('Keep at least one employee profile.');
+  if(!confirm('Delete profile for '+e.name+'?'))return;
+  employees=employees.filter(x=>x.id!==activeId);activeId=employees[0].id;
+  persist();renderDropdown();loadToForm();
+}
+
+function cents(id){return Math.round(safe(val(id))*100)}
+
+function calculate(){
+  const daily=safe(val('rate_daily')), days=safe(val('in_days')), ot=safe(val('in_ot')), nsd=safe(val('in_nsd'));
+  const basic=Math.round(daily*100*days);
+  const overtime=Math.round(ot*(daily/8)*1.25*100);
+  const night=Math.round(nsd*(daily/8)*0.10*100);
+  const holiday=cents('in_holiday'), paidLeave=cents('in_leaves'), allowance=cents('in_allowance');
+  const gross=basic+overtime+night+holiday+paidLeave+allowance;
+  const ded=Object.fromEntries(DEDUCTIONS.map(k=>[k,cents('profile_'+k)]));
+  const totalDed=Object.values(ded).reduce((a,b)=>a+b,0);
+  const net=gross-totalDed, money=n=>peso.format(n/100);
+
+  $('view_co').textContent=text('cfg_company')||'Company Name';
+  $('view_address').textContent=text('cfg_address');
+  $('view_period').textContent=text('run_period')||'Pay period not set';
+  $('view_name').textContent=text('emp_name')||'—';$('view_role').textContent=text('emp_role')||'—';
+  $('view_dept').textContent=text('emp_dept')||'—';$('view_tin').textContent=text('emp_tin')||'—';
+  $('view_sss').textContent=text('emp_sss')||'—';$('view_ph').textContent=text('emp_ph')||'—';
+  $('view_pagibig').textContent=text('emp_pagibig')||'—';$('view_method').textContent=text('run_method')||'—';
+  $('view_date').textContent=formatDate($('run_date').value);
+  $('view_rate').textContent=money(Math.round(daily*100));
+  $('view_hourly').textContent=money(Math.round(daily/8*100))+' / hr';
+  $('view_days').textContent=days+' day(s)';
+
+  const emp=employees.find(x=>x.id===activeId);
+  const leaveBefore=emp?safe(val('leave_available')):0, leaveUsed=safe(val('leave_used'));
+  $('view_leave_before').textContent=leaveBefore+' day(s)';
+  $('view_leave_used').textContent=leaveUsed+' day(s)';
+  $('view_leave_after').textContent=Math.max(0,leaveBefore-leaveUsed)+' day(s)';
+
+  $('row_days').textContent=days;$('row_basic').textContent=money(basic);
+  $('row_ot_hrs').textContent=ot;$('row_ot').textContent=money(overtime);
+  $('row_nsd_hrs').textContent=nsd;$('row_nsd').textContent=money(night);
+  $('row_holiday').textContent=money(holiday);$('row_leaves').textContent=money(paidLeave);
+  $('row_allowance').textContent=money(allowance);
+  $('row_tax').textContent=money(ded.tax);$('row_sss').textContent=money(ded.sss);
+  $('row_ph').textContent=money(ded.philhealth);$('row_pagibig').textContent=money(ded.pagibig);
+  $('row_cashadv').textContent=money(ded.cashadv);$('row_shortage').textContent=money(ded.shortage);
+  $('row_tardiness').textContent=money(ded.tardiness);
+  $('tot_gross').textContent=money(gross);$('tot_deductions').textContent=money(totalDed);
+  $('tot_net').textContent=money(net);
+  $('net_words').textContent=net>=0?amountWords(net/100):'Negative — check deductions';
+  $('view_foot').textContent='Generated '+new Date().toLocaleString('en-PH')+' · Computer generated statement.';
+  return{gross:money(gross),deductions:money(totalDed),net:money(net)};
+}
+
+function formatDate(v){
+  if(!v)return'—';const [y,m,d]=v.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-PH',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function amountWords(value){
+  const ones=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  function words(n){
+    if(n<20)return ones[n];
+    if(n<100)return tens[Math.floor(n/10)]+(n%10?'-'+ones[n%10]:'');
+    if(n<1000)return ones[Math.floor(n/100)]+' hundred'+(n%100?' '+words(n%100):'');
+    if(n<1000000)return words(Math.floor(n/1000))+' thousand'+(n%1000?' '+words(n%1000):'');
+    return words(Math.floor(n/1000000))+' million'+(n%1000000?' '+words(n%1000000):'');
+  }
+  const whole=Math.floor(value), cents=Math.round((value-whole)*100);
+  return 'PHP '+words(whole)+' and '+String(cents).padStart(2,'0')+'/100 only';
+}
+
+function snapshot(){
+  const e=employees.find(x=>x.id===activeId);
+  return{
+    employeeId:activeId,name:text('emp_name'),role:text('emp_role'),dept:text('emp_dept'),
+    tin:text('emp_tin'),sssNo:text('emp_sss'),phNo:text('emp_ph'),pagNo:text('emp_pagibig'),
+    dailyRate:$('rate_daily').value,leaveBefore:e?e.leaveAvailable:0,leaveUsed:safe(val('leave_used')),
+    days:$('in_days').value,ot:$('in_ot').value,nsd:$('in_nsd').value,
+    holiday:$('in_holiday').value,paidLeave:$('in_leaves').value,allowance:$('in_allowance').value,
+    method:text('run_method'),deductions:Object.fromEntries(DEDUCTIONS.map(k=>[k,$('profile_'+k).value]))
+  };
+}
+
+function commitRunToHistory(){
+  const e=employees.find(x=>x.id===activeId);if(!e)return;
+  if(!text('emp_name'))return alert('Enter the employee name first.');
+  const s=snapshot();
+  if(s.leaveUsed>s.leaveBefore)return alert('Leaves used cannot exceed this employee’s available leave balance.');
+  const totals=calculate();
+  history.unshift({id:'run_'+Date.now(),date:$('run_date').value,period:text('run_period'),empName:text('emp_name'),gross:totals.gross,net:totals.net,snapshot:s});
+  if(history.length>60)history.length=60;
+  e.leaveAvailable=Math.max(0,e.leaveAvailable-s.leaveUsed);
+  $('leave_available').value=e.leaveAvailable;
+  $('leave_used').value=0;
+  persist();renderHistory();calculate();
+}
+
+function renderHistory(){
+  const box=$('history_container');box.innerHTML='';
+  if(!history.length){box.innerHTML='<div style="padding:14px;text-align:center;color:#64748b">No committed runs yet.</div>';return}
+  history.forEach(run=>{
+    const row=document.createElement('div');row.className='history-row';
+    const left=document.createElement('div'),right=document.createElement('div');
+    const strong=document.createElement('strong');strong.textContent=run.empName||'Employee';
+    const details=document.createElement('div');details.style.cssText='font-size:10px;color:#64748b';
+    details.textContent=(run.period||'')+(run.date?' · '+formatDate(run.date):'');
+    left.append(strong,details);right.style.textAlign='right';
+    const net=document.createElement('strong');net.textContent=run.net||'';
+    right.append(net);row.append(left,right);row.onclick=()=>restoreRun(run);box.appendChild(row);
+  });
+}
+
+function restoreRun(run){
+  if(!confirm('Reload pay run for '+run.empName+'?'))return;
+  const s=run.snapshot||{};
+  const employee=employees.find(e=>e.id===s.employeeId);
+  if(employee){activeId=employee.id;renderDropdown();loadToForm()}
+  $('run_period').value=run.period||'';if(run.date)$('run_date').value=run.date;
+  $('emp_name').value=s.name||'';$('emp_role').value=s.role||'';$('emp_dept').value=s.dept||'';
+  $('emp_tin').value=s.tin||'';$('emp_sss').value=s.sssNo||'';$('emp_ph').value=s.phNo||'';
+  $('emp_pagibig').value=s.pagNo||'';$('rate_daily').value=s.dailyRate||475;
+  $('in_days').value=s.days||0;$('in_ot').value=s.ot||0;$('in_nsd').value=s.nsd||0;
+  $('in_holiday').value=s.holiday||0;$('in_leaves').value=s.paidLeave||0;$('in_allowance').value=s.allowance||0;
+  $('run_method').value=s.method||'';
+  if(s.deductions)DEDUCTIONS.forEach(k=>$('profile_'+k).value=s.deductions[k]||0);
+  $('leave_available').value=s.leaveBefore||0;$('leave_used').value=s.leaveUsed||0;
+  calculate();
+}
+
+function clearHistory(){
+  if(!history.length||!confirm('Delete all archived pay runs? Employee profiles will remain.'))return;
+  history=[];persist();renderHistory();
+}
+
+function doPrint(){calculate();window.print()}
+
+$('logo_file').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Choose an image file for the logo.');event.target.value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{logoData=String(reader.result||'');showLogo();persist()};
+  reader.onerror=()=>alert('Could not read that image file.');
+  reader.readAsDataURL(file);
+});
+
+(function init(){
+  restore();
+  if(!employees.length)seed();
+  const saved=localStorage.getItem(K_ACTIVE);
+  activeId=saved&&employees.some(e=>e.id===saved)?saved:employees[0].id;
+  if(!$('run_date').value)$('run_date').valueAsDate=new Date();
+  renderDropdown();loadToForm();renderHistory();
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',()=>{
+      calculate();
+      if(el.id==='cfg_company'||el.id==='cfg_address')persist();
+    });
+  });
+  document.addEventListener('keydown',event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='p'){event.preventDefault();doPrint()}
+  });
+})();
+</script>
+</body>
+</html>
